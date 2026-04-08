@@ -10,8 +10,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.ensemble import RandomForestClassifier
 
-import act.io.armfiles as arm
-import act.discovery.get_armfiles as get_data
+import act
 
 
 with open('./token.json') as f:
@@ -31,7 +30,7 @@ def getAOSData(files):
     period = 15
     minp = 5
 
-    obj = arm.read_netcdf(files)
+    obj = act.io.read_arm_netcdf(files)
     diff = obj[var].diff('time', n=1)
 
     ds = diff.to_dataset(name='cpc_diff')
@@ -47,7 +46,7 @@ if __name__ == '__main__':
     edate = sdate
     files = glob.glob(''.join(['./', datastream, '/*', sdate, '*']))
     if len(files) == 0:
-        get_data.download_data(username, token, datastream, startdate, enddate)
+        act.discovery.download_arm_data(username, token, datastream, startdate, enddate)
         files = glob.glob(''.join(['./', datastream, '/*', sdate, '*']))
 
     ds, cpc = getAOSData(files)
@@ -95,9 +94,9 @@ if __name__ == '__main__':
         col = ds.columns
         print(col)
         print(fi)
-        type = 'RandomForest'
+        ml_type = 'RandomForest'
     except:
-        type = 'KNeighbors'
+        ml_type = 'KNeighbors'
 
     # Get Data to apply the ML algorith to
     args = sys.argv
